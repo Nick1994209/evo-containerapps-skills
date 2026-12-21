@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>С Новым годом!</title>
+<style>
+:root {
+  color-scheme: dark;
+  --night: #0a172a;
+  --aurora: #195453;
+  --dusk: #40304d;
+  --paper: #102b39d9;
+  --ink: #fff8e9;
+  --gold: #ffda99;
+  --mint: #91ead2;
+}
+* { box-sizing: border-box }
+body {
+  margin: 0; min-height: 100vh; min-height: 100svh; padding: 24px 14px;
+  display: grid; place-items: center; color: var(--ink);
+  font: 1rem/1.55 system-ui, sans-serif;
+  background: radial-gradient(ellipse at 10% 0%, var(--aurora), transparent 60%),
+    radial-gradient(ellipse at 95% 90%, var(--dusk), transparent 55%), var(--night);
+}
+main { width: min(100%, 36rem); min-width: 0 }
+canvas { position: fixed; inset: 0; pointer-events: none }
+article {
+  position: relative; width: min(100%, 36rem); padding: clamp(24px, 6vw, 54px);
+  text-align: center; overflow-wrap: anywhere; background: var(--paper);
+  backdrop-filter: blur(12px); border: 1px solid #ffffff36; border-radius: 24px;
+  box-shadow: 0 30px 90px #0005; animation: arrive .8s ease-out both;
+}
+article::before {
+  content: ""; position: absolute; inset: 8px; pointer-events: none;
+  border: 1px solid #ffffff1c; border-radius: 17px;
+}
+.tree { color: var(--gold); animation: float 5s ease-in-out infinite alternate }
+.tree::before { content: "✦"; display: block; line-height: .9 }
+.tree::after {
+  content: ""; display: block; margin: auto; width: 52px; height: 58px;
+  background: repeating-linear-gradient(155deg, var(--mint) 0 8px, var(--aurora) 9px 14px);
+  clip-path: polygon(50% 0,76% 37%,66% 37%,89% 66%,76% 66%,100% 94%,55% 94%,55% 100%,45% 100%,45% 94%,0 94%,24% 66%,11% 66%,34% 37%,24% 37%);
+}
+.year { color: var(--gold); letter-spacing: .25em; margin: 12px 0 }
+h1 {
+  margin: 0; font: 500 clamp(2.6rem, 8vw, 4.4rem)/1.05 Georgia, serif;
+  letter-spacing: -.045em; text-wrap: balance; color: var(--gold);
+}
+@supports (background-clip: text) {
+  h1 {
+    background: linear-gradient(110deg, var(--gold), var(--ink), var(--mint), var(--gold)) 0 / 200%;
+    background-clip: text; color: transparent; animation: shine 7s ease-in-out infinite alternate;
+  }
+}
+.recipient { font: italic 1.45rem Georgia, serif; margin: 26px 0 8px }
+.greeting, .joke { margin: 10px auto; max-width: 42ch }
+.joke { font-style: italic }
+footer { color: var(--mint); margin-top: 14px }
+.controls { margin-top: 24px; padding-top: 18px; border-top: 1px solid #ffffff36 }
+#clock { font-size: .9rem; font-variant-numeric: tabular-nums; margin: 0 0 12px }
+button {
+  border: 0; border-radius: 2em; padding: .75em 1.4em; cursor: pointer;
+  color: var(--night); background: var(--gold); font: 650 1rem system-ui, sans-serif;
+}
+button:focus-visible { outline: 3px solid var(--mint); outline-offset: 4px }
+#sparks { z-index: 1 }
+@keyframes arrive { from { opacity: 0; transform: translateY(12px) } }
+@keyframes float { to { transform: translateY(-5px) } }
+@keyframes shine { to { background-position: 100% } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important }
+  canvas, button.fire { display: none }
+}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<main>
+  <article>
+    <header>
+      <div class="tree" aria-hidden="true"></div>
+      <p class="year">{{YEAR}}</p>
+      <h1>С Новым годом!</h1>
+    </header>
+    <p class="recipient">{{RECIPIENT}}</p>
+    <p class="greeting">{{GREETING}}</p>
+    <p class="joke">{{JOKE}}</p>
+    <footer>{{SIGNATURE}}</footer>
+    <div class="controls">
+      <p id="clock" role="timer"></p>
+      <button class="fire" type="button">Запустить салют</button>
+    </div>
+  </article>
+</main>
+<canvas id="sparks" aria-hidden="true"></canvas>
+<script>
+const clock = document.querySelector('#clock');
+const year = Number(document.querySelector('.year').textContent);
+const midnight = new Date(year, 0, 1).getTime();
+function tick() {
+  const left = Math.ceil((midnight - Date.now()) / 1000);
+  if (left <= 0) {
+    clock.textContent = 'Новый год уже наступил';
+    return;
+  }
+  const time = [Math.floor(left / 3600) % 24, Math.floor(left / 60) % 60, left % 60];
+  clock.textContent = 'До Нового года · ' + Math.floor(left / 86400) + ' д. ' +
+    time.map(n => String(n).padStart(2, '0')).join(':');
+  setTimeout(tick, 1000);
+}
+tick();
+
+const snow = document.querySelector('#snow').getContext('2d');
+const sparks = document.querySelector('#sparks').getContext('2d');
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const theme = getComputedStyle(document.documentElement);
+const colors = ['--gold', '--mint', '--ink'].map(key => theme.getPropertyValue(key).trim());
+const flakes = Array.from({length: 65}, () => ({
+  x: Math.random(), y: Math.random(), radius: .7 + Math.random() * 1.6
+}));
+let particles = [];
+let frame, previous;
+function resize() {
+  const scale = Math.min(devicePixelRatio, 2);
+  for (const ctx of [snow, sparks]) {
+    ctx.canvas.width = Math.round(innerWidth * scale);
+    ctx.canvas.height = Math.round(innerHeight * scale);
+    ctx.canvas.style.width = innerWidth + 'px';
+    ctx.canvas.style.height = innerHeight + 'px';
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  }
+}
+function draw(now) {
+  const dt = Math.min((now - previous) / 1000, .05);
+  previous = now;
+  snow.clearRect(0, 0, innerWidth, innerHeight);
+  snow.fillStyle = colors[2];
+  snow.globalAlpha = .65;
+  for (const f of flakes) {
+    f.y = (f.y + dt * f.radius * 16 / innerHeight) % 1;
+    const drift = Math.sin(now / 2400 + f.radius * 8) * 8;
+    snow.beginPath();
+    snow.arc(f.x * innerWidth + drift, f.y * innerHeight, f.radius, 0, 2 * Math.PI);
+    snow.fill();
+  }
+  sparks.clearRect(0, 0, innerWidth, innerHeight);
+  particles = particles.filter(p => p.life > 0);
+  for (const p of particles) {
+    sparks.strokeStyle = p.color;
+    sparks.globalAlpha = Math.min(1, p.life);
+    sparks.lineWidth = 2;
+    sparks.beginPath();
+    sparks.moveTo(p.x, p.y);
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vy += 100 * dt;
+    p.life -= dt;
+    sparks.lineTo(p.x, p.y);
+    sparks.stroke();
+  }
+  frame = requestAnimationFrame(draw);
+}
+function syncMotion() {
+  cancelAnimationFrame(frame);
+  particles = [];
+  resize();
+  if (!motion.matches && !document.hidden) {
+    previous = performance.now();
+    frame = requestAnimationFrame(draw);
+  }
+}
+document.addEventListener('click', event => {
+  if (motion.matches) return;
+  const fromButton = event.target.closest('.fire');
+  const x = fromButton ? innerWidth / 2 : event.clientX;
+  const y = fromButton ? innerHeight * .3 : event.clientY;
+  particles = particles.slice(-240);
+  for (let i = 0; i < 60; i++) {
+    const angle = 2 * Math.PI * i / 60;
+    const speed = 60 + Math.random() * 150;
+    particles.push({x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+      life: .7 + Math.random() * .5, color: colors[i % colors.length]});
+  }
+});
+addEventListener('resize', resize);
+document.addEventListener('visibilitychange', syncMotion);
+motion.addEventListener('change', syncMotion);
+syncMotion();
+</script>
+</body>
+</html>
