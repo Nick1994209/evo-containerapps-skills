@@ -16,7 +16,7 @@ description: Создаёт интерактивную новогоднюю от
 
 ## Шаг 2. Генерация
 
-Скопируй `assets/template.html` из папки skill в каталог результата под именем `index.html`. Меняй копию. Подставь значения как HTML-текст с экранированием специальных символов за один проход.
+Скопируй `assets/template.html` из папки skill в каталог результата под именем `index.html`. При каждой генерации копируй также `Dockerfile` из папки skill рядом с `index.html`. В копии HTML-шаблона подставь значения как HTML-текст с экранированием специальных символов за один проход.
 
 - `{{RECIPIENT}}` — обращение отдельной строкой.
 - `{{GREETING}}` — два-три предложения в выбранном тоне. Вплети личную деталь, если она дана.
@@ -33,7 +33,7 @@ description: Создаёт интерактивную новогоднюю от
 
 ## Шаг 4. Docker (по запросу)
 
-Скопируй `Dockerfile` и `.dockerignore` из папки skill рядом с готовым `index.html`. Если известны издатель, URL репозитория и лицензия, передай их при сборке через аргументы `VENDOR`, `SOURCE` и `LICENSES`. Используй порт выше 1024. [Требования к Docker-образу в Container Apps (Cloud.ru)](https://cloud.ru/docs/container-apps-evolution/ug/topics/concepts__image-requirements?source-platform=Evolution).
+Скопируй `.dockerignore` из папки skill рядом с готовым `index.html`. Если известны издатель, URL репозитория и лицензия, передай их при сборке через аргументы `VENDOR`, `SOURCE` и `LICENSES`. Используй порт выше 1024. [Требования к Docker-образу в Container Apps (Cloud.ru)](https://cloud.ru/docs/container-apps-evolution/ug/topics/concepts__image-requirements?source-platform=Evolution).
 
 Из каталога результата собери образ и запусти его с портом по умолчанию.
 
