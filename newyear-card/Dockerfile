@@ -16,4 +16,4 @@ RUN chown 1000:1000 /www
 COPY --chown=1000:1000 index.html /www/
 USER 1000:1000
 EXPOSE 8080
-CMD ["sh", "-c", "exec httpd -f -p 0.0.0.0:${PORT:-8080} -h /www"]
+CMD ["sh", "-c", "exec httpd -f -vv -p 0.0.0.0:${PORT:-8080} -h /www"]
